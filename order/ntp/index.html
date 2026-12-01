@@ -48,6 +48,10 @@
         .success-card { text-align:center; }
         .customer-summary { background:#fdf0f2; padding:16px; border-radius:20px; margin:15px 0; font-size:14px; text-align:left; border:1px solid #ffe3e8; line-height:1.8; }
         .note-staff { font-size:13px; color:#8d99ae; margin-top:15px; font-style:italic; }
+        .raccoon-addon-box { background:#fff5f6; border:1.5px solid #ffccd5; border-radius:18px; padding:12px 14px; margin:14px 0; text-align:left; }
+        .raccoon-checkbox-label { display:flex; align-items:center; gap:10px; cursor:pointer; font-size:14px; font-weight:800; color:#5c5552; margin:0; padding:0; }
+        .raccoon-checkbox-label input { width:20px; height:20px; accent-color:var(--pink); cursor:pointer; flex-shrink:0; }
+        .raccoon-warning-note { margin-top:8px; font-size:12.5px; font-weight:700; color:#be123c; line-height:1.45; }
     </style>
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
@@ -113,6 +117,14 @@
             <p><strong id="lbl-sum-phone">Thông tin liên hệ:</strong> <span id="summary-phone" style="font-weight:600;"></span></p>
             <p><strong id="lbl-sum-time">Thời gian xác nhận:</strong> <span id="summary-time" style="color:#4f46e5; font-weight:700;"></span></p>
             <p><strong id="lbl-sum-rules">Trạng thái nội quy:</strong> <span id="summary-rules" style="color:#2e7d32; font-weight:700;">Đã đọc & Đồng ý nội quy</span></p>
+            <p id="summary-raccoon-row" style="display:none;"><strong id="lbl-sum-raccoon">Tham quan gấu mèo:</strong> <span id="summary-raccoon" style="color:#ff4d6d; font-weight:700;"></span></p>
+        </div>
+        <div class="raccoon-addon-box" id="raccoon-addon-box">
+            <label class="raccoon-checkbox-label" for="raccoon-checkbox">
+                <input type="checkbox" id="raccoon-checkbox" onchange="handleRaccoonToggle()">
+                <span id="txt-raccoon-question">Bạn có muốn tham quan thêm gấu mèo không? (Phí tham quan gấu mèo: 20k)</span>
+            </label>
+            <div class="raccoon-warning-note" id="txt-raccoon-warning">⚠️ Lưu ý: Gấu mèo có thể làm bạn bị thương bất kì lúc nào ngay cả khi bạn không làm gì chúng và quán sẽ không chịu trách nhiệm. Nếu bạn muốn vào tham quan thì tick vào.</div>
         </div>
         <button class="btn" id="btn-back-info" style="background:linear-gradient(135deg, #6c757d, #495057); margin-top:15px; box-shadow:0 4px 12px rgba(0,0,0,0.15);" onclick="goBackToInfo()">Quay lại chỉnh sửa thông tin</button>
         <p class="note-staff" id="txt-note-staff">Hãy xuất trình màn hình xác nhận này cho nhân viên quầy để đối chiếu nha!</p>
@@ -165,6 +177,9 @@
             btnRuleNext: "Đồng ý & Xác nhận ->",
             successTitle: "Xác Nhận Thành Công!", sumName: "Khách hàng:", sumGuests: "Số lượng khách:", guestUnit: "khách", sumPhone: "Thông tin liên hệ:", sumTime: "Thời gian xác nhận:",
             sumRulesLabel: "Trạng thái nội quy:", sumRulesVal: "Đã đọc & Đồng ý nội quy",
+            raccoonQuestion: "Bạn có muốn tham quan thêm gấu mèo không? (Phí tham quan gấu mèo: 20k)",
+            raccoonWarning: "⚠️ Lưu ý: Gấu mèo có thể làm bạn bị thương bất kì lúc nào ngay cả khi bạn không làm gì chúng và quán sẽ không chịu trách nhiệm. Nếu bạn muốn vào tham quan thì tick vào.",
+            sumRaccoonLabel: "Tham quan gấu mèo:", sumRaccoonVal: "Có (+20k)",
             btnBackInfo: "Quay lại chỉnh sửa thông tin", noteStaff: "Hãy xuất trình màn hình xác nhận này cho nhân viên quầy để đối chiếu nha!",
             alertFillInfo: "Bạn vui lòng nhập đầy đủ Họ tên và Thông tin liên hệ nhé!",
             alertGuestCount: "Vui lòng nhập số lượng khách hợp lệ (từ 1 khách trở lên)!",
@@ -189,6 +204,9 @@
             btnRuleNext: "Agree & Confirm ->",
             successTitle: "Confirmation Successful!", sumName: "Customer:", sumGuests: "Number of Guests:", guestUnit: "guest(s)", sumPhone: "Contact Info:", sumTime: "Confirmation Time:",
             sumRulesLabel: "Rules Status:", sumRulesVal: "Read & Agreed to House Rules",
+            raccoonQuestion: "Do you want to visit raccoons as well? (Raccoon visit fee: 20k)",
+            raccoonWarning: "⚠️ Note: Raccoons may injure you at any time even if you do nothing to them, and the venue will not be held responsible. If you wish to enter and visit, please tick the box.",
+            sumRaccoonLabel: "Raccoon visit:", sumRaccoonVal: "Yes (+20k)",
             btnBackInfo: "Go back to edit info", noteStaff: "Please present this confirmation screen to our staff at the counter!",
             alertFillInfo: "Please enter your full Name and Contact info!",
             alertGuestCount: "Please enter a valid number of guests (at least 1)!",
@@ -197,7 +215,7 @@
         }
     };
 
-    let orderState = { name: '', guestCount: 1, phone: '', contactType: 'phone', agreedRules: false };
+    let orderState = { name: '', guestCount: 1, phone: '', contactType: 'phone', agreedRules: false, raccoonVisit: false, raccoonFee: 0 };
 
     function setElText(id, text, isHTML = false) {
         const el = document.getElementById(id);
@@ -250,6 +268,8 @@
         
         setElText('txt-success-title', t.successTitle); setElText('lbl-sum-name', t.sumName); setElText('lbl-sum-guests', t.sumGuests); setElText('lbl-sum-phone', t.sumPhone); setElText('lbl-sum-time', t.sumTime);
         setElText('lbl-sum-rules', t.sumRulesLabel); setElText('summary-rules', t.sumRulesVal);
+        setElText('txt-raccoon-question', t.raccoonQuestion); setElText('txt-raccoon-warning', t.raccoonWarning);
+        setElText('lbl-sum-raccoon', t.sumRaccoonLabel); setElText('summary-raccoon', t.sumRaccoonVal);
         setElText('btn-back-info', t.btnBackInfo); setElText('txt-note-staff', t.noteStaff);
 
         switchStep('step-0', 'step-1');
@@ -324,10 +344,22 @@
         showConfirmation();
     }
 
+    function handleRaccoonToggle() {
+        const checked = document.getElementById('raccoon-checkbox').checked;
+        orderState.raccoonVisit = checked;
+        orderState.raccoonFee = checked ? 20000 : 0;
+        document.getElementById('summary-raccoon-row').style.display = checked ? '' : 'none';
+    }
+
     function showConfirmation() {
         const t = translations[currentLang];
         const now = new Date();
         const loc = currentLang === 'vi' ? 'vi-VN' : 'en-US';
+        orderState.raccoonVisit = false;
+        orderState.raccoonFee = 0;
+        const raccoonCb = document.getElementById('raccoon-checkbox');
+        if (raccoonCb) raccoonCb.checked = false;
+        document.getElementById('summary-raccoon-row').style.display = 'none';
         document.getElementById('summary-name').innerText = orderState.name;
         document.getElementById('summary-guests').innerText = `${orderState.guestCount} ${t.guestUnit}`;
         document.getElementById('summary-phone').innerText = `${orderState.phone} (${orderState.contactType === 'email' ? 'Email' : 'SĐT'})`;
@@ -347,6 +379,8 @@
             customerPhone: orderState.phone,
             contactType: orderState.contactType,
             agreedRules: orderState.agreedRules,
+            raccoonVisit: orderState.raccoonVisit,
+            raccoonFee: orderState.raccoonFee,
             createdAt: now.toLocaleString('vi-VN'),
             timestamp: now.getTime(),
             language: currentLang
