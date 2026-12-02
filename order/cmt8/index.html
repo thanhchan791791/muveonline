@@ -28,6 +28,7 @@
         .rules-warning-banner { background:#fff1f2; border:2.5px solid #f43f5e; border-radius:18px; padding:18px 16px; margin-bottom:22px; text-align:center; box-shadow:0 6px 16px rgba(244,63,94,0.15); }
         .rules-warning-banner .warn-title { color:#be123c; font-size:17px; font-weight:900; margin-bottom:10px; text-transform:uppercase; letter-spacing:0.3px; }
         .rules-warning-banner .warn-text { color:#881337; font-size:15.5px; font-weight:700; line-height:1.55; }
+        .rules-warning-banner .warn-highlight-red { display:block; color:#dc2626; font-size:19px; font-weight:900; line-height:1.45; margin:6px 0; }
         .rules-img-container { width:100%; border-radius:18px; overflow:hidden; border:2px dashed #ffb3c1; padding:6px; background:#fff5f6; margin-bottom:22px; cursor:zoom-in; text-align:center; }
         .rules-img { width:100%; height:auto; border-radius:12px; display:block; }
         .sticky-rules-footer { position:fixed; bottom:0; left:0; width:100%; background:linear-gradient(0deg, #fff 82%, rgba(255,255,255,0.92) 92%, rgba(255,255,255,0) 100%); padding:14px 15px 18px; z-index:999; display:flex; justify-content:center; box-shadow:0 -10px 25px rgba(255,117,143,0.12); }
@@ -86,8 +87,8 @@
     <div id="step-warning" class="step">
         <h2 id="txt-warning-step-title">Lưu Ý Trước Khi Vào Chơi</h2>
         <div class="rules-warning-banner">
-            <div class="warn-title" id="txt-warn-title">⚠️ LƯU Ý QUAN TRỌNG TRƯỚC KHI VÀO CHƠI</div>
-            <div class="warn-text" id="txt-warn-desc">Trong lúc vui đùa quá khích, các bé thú cưng có thể vô tình cào nhẹ hoặc cắn trúng bạn; quán xin phép Không hoàn tiền và bồi thường bất kì khoản phí nào đối với các sự cố ngoài ý muốn này. Tuy nhiên: đội ngũ chúng tôi luôn sẵn lòng tư vấn và hỗ trợ quý khách .</div>
+            <div class="warn-title" id="txt-warn-title"></div>
+            <div class="warn-text" id="txt-warn-desc">Trong lúc vui đùa quá khích, các bé thú cưng có thể vô tình cào nhẹ hoặc cắn trúng bạn; quán xin phép <span class="warn-highlight-red">Không hoàn tiền và bồi thường bất kì khoản phí nào đối với các sự cố ngoài ý muốn này.</span> Tuy nhiên: đội ngũ chúng tôi luôn sẵn lòng tư vấn và hỗ trợ quý khách .</div>
         </div>
         <button class="btn" id="btn-warning-next" onclick="goToStep2()">Tiếp tục qua bảng nội quy -></button>
     </div>
@@ -152,8 +153,8 @@
             lblEmail: "Địa chỉ Gmail / Email", placeholderEmail: "Ví dụ: name@gmail.com",
             btnStep1Next: "Tiếp tục ->",
             warningStepTitle: "Lưu Ý Trước Khi Vào Chơi",
-            warnTitle: "⚠️ LƯU Ý QUAN TRỌNG TRƯỚC KHI VÀO CHƠI",
-            warnDesc: "Trong lúc vui đùa quá khích, các bé thú cưng có thể vô tình cào nhẹ hoặc cắn trúng bạn; quán xin phép Không hoàn tiền và bồi thường bất kì khoản phí nào đối với các sự cố ngoài ý muốn này. Tuy nhiên: đội ngũ chúng tôi luôn sẵn lòng tư vấn và hỗ trợ quý khách .",
+            warnTitle: "",
+            warnDesc: "Trong lúc vui đùa quá khích, các bé thú cưng có thể vô tình cào nhẹ hoặc cắn trúng bạn; quán xin phép <span class=\"warn-highlight-red\">Không hoàn tiền và bồi thường bất kì khoản phí nào đối với các sự cố ngoài ý muốn này.</span> Tuy nhiên: đội ngũ chúng tôi luôn sẵn lòng tư vấn và hỗ trợ quý khách .",
             btnWarningNext: "Tiếp tục qua bảng nội quy ->",
             step2Title: "Nội Quy Quán Nhỏ",
             rulesZoomNote: "Bấm vào ảnh để xem lưu ý rõ hơn", agreeRules: "TÔI ĐÃ ĐỌC VÀ HIỂU NỘI QUY",
@@ -176,7 +177,7 @@
             lblEmail: "Gmail / Email Address", placeholderEmail: "Example: name@gmail.com",
             btnStep1Next: "Continue ->",
             warningStepTitle: "Notice Before Entering",
-            warnTitle: "⚠️ IMPORTANT NOTICE BEFORE ENTERING",
+            warnTitle: "",
             warnDesc: "When playing excitedly, our pets may accidentally scratch or nip you; we do not offer refunds and assume no liability for any accidental injuries during your visit.",
             btnWarningNext: "Continue to House Rules ->",
             step2Title: "House Rules",
@@ -237,7 +238,7 @@
 
         setElText('btn-step1-next', t.btnStep1Next);
         setElText('txt-warning-step-title', t.warningStepTitle);
-        setElText('txt-warn-title', t.warnTitle); setElText('txt-warn-desc', t.warnDesc);
+        setElText('txt-warn-title', t.warnTitle); setElText('txt-warn-desc', t.warnDesc, true);
         setElText('btn-warning-next', t.btnWarningNext);
         setElText('txt-step2-title', t.step2Title);
         setElText('txt-rules-zoom-note', t.rulesZoomNote); setElText('txt-agree-rules', t.agreeRules);
@@ -354,4 +355,3 @@
 </script>
 </body>
 </html>
-```[cite: 1]
